@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join Quiz</title>
+  <style>
+    body {
+      
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      color: white;
+    
+      
+          font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+
+    }
+
+    h1 {
+      font-size: 40px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 80%;
+      max-width: 300px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      margin: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background: white;
+      color: #0072ff;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      
+      cursor: pointer;
+      transition: 0.3s;
+          width: 90%;
+    max-width: 300px;
+    font-size: 18px;
+    padding: 10px;
+    margin: 10px 0;
+    cursor: pointer;
+
+    }
+
+    button:hover {
+      background: #0072ff;
+      color: white;
+    }
+
+    .question {
+      background: white;
+      color: black;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    .question h3 {
+      color: #0072ff;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Join a Quiz</h1>
+
+  <div id="startArea">
+    <input type="text" id="studentName" placeholder="Enter your name"><br>
+    <input type="text" id="quizCode" placeholder="Enter quiz code"><br>
+    <button onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <div id="quizArea" style="display:none;"></div>
+
+  <div id="resultArea" style="display:none;">
+    <h2>Your Score</h2>
+    <p id="scoreText"></p>
+  </div>
+
+  <script>
+    let quizData = [];
+    let score = 0;
+    let studentName = "";
+
+    function startQuiz() {
+      studentName = document.getElementById('studentName').value.trim();
+      const code = document.getElementById('quizCode').value.trim();
+
+      if (!studentName || !code) {
+        alert("Please enter both name and code!");
+        return;
+      }
+
+      const quizJSON = localStorage.getItem('quiz-' + code);
+      if (!quizJSON) {
+        alert("No quiz found with this code!");
+        return;
+      }
+
+      quizData = JSON.parse(quizJSON);
+      document.getElementById('startArea').style.display = 'none';
+      document.getElementById('quizArea').style.display = 'block';
+      showQuiz();
+    }
+
+    function showQuiz() {
+      const area = document.getElementById('quizArea');
+      area.innerHTML = '';
+      quizData.forEach((q, i) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `
+          <h3>Q${i + 1}: ${q.question}</h3>
+          ${q.options.map((opt, index) => `
+            <label>
+              <input type="radio" name="q${i}" value="${String.fromCharCode(65 + index)}">
+              ${String.fromCharCode(65 + index)}. ${opt}
+            </label><br>
+          `).join('')}
+        `;
+        area.appendChild(div);
+      });
+      const btn = document.createElement('button');
+      btn.textContent = "Submit Quiz";
+      btn.onclick = submitQuiz;
+      area.appendChild(btn);
+    }
+
+    function submitQuiz() {
+      score = 0;
+      quizData.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && selected.value === q.correct) {
+          score++;
+        }
+      });
+
+      document.getElementById('quizArea').style.display = 'none';
+      document.getElementById('resultArea').style.display = 'block';
+      document.getElementById('scoreText').innerText = 
+       ` ${studentName}, you got ${score} out of ${quizData.length} correct!`;
+
+      // save result for teacher
+      const code = document.getElementById('quizCode').value.trim();
+      let results = JSON.parse(localStorage.getItem('results-' + code) || '[]');
+      results.push({ name: studentName, score, total: quizData.length });
+      localStorage.setItem('results-' + code, JSON.stringify(results));
+    }
+  </script>
+</body>
+</html>

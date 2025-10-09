@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Results</title>
+  <style>
+    body {
+    
+      background: #f5f6fa;
+
+    
+          font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+
+    }
+
+    h1 {
+      color: #0072ff;
+    }
+
+    input {
+    
+    
+      border-radius: 8px;
+      border: 1px solid #aaa;
+
+          width: 90%;
+    max-width: 350px;
+    font-size: 16px;
+    padding: 8px;
+    margin: 8px 0;
+
+    }
+
+    button {
+      background: #0072ff;
+      color: white;
+      border: none;
+    
+      border-radius: 8px;
+      cursor: pointer;
+          width: 90%;
+    max-width: 300px;
+    font-size: 18px;
+    padding: 10px;
+    margin: 10px 0;
+    cursor: pointer;
+
+    }
+
+    button:hover {
+      background: #0055cc;
+    }
+
+    table {
+      width: 80%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      display: none;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    th {
+      background: #0072ff;
+      color: white;
+    }
+
+    .no-result {
+      color: red;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>View Quiz Results</h1>
+  <input type="text" id="quizCode" placeholder="Enter quiz code">
+  <button onclick="showResults()">Show Results</button>
+
+  <p id="message" class="no-result"></p>
+
+  <table id="resultsTable">
+    <thead>
+      <tr><th>Name</th><th>Score</th><th>Total</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    function showResults() {
+      const code = document.getElementById('quizCode').value.trim();
+      const message = document.getElementById('message');
+      const table = document.getElementById('resultsTable');
+      const tbody = document.querySelector('#resultsTable tbody');
+      
+      message.innerText = '';
+      table.style.display = 'none';
+      tbody.innerHTML = '';
+
+      if (!code) {
+        message.innerText = "⚠ Please enter a quiz code!";
+        return;
+      }
+
+      const data = localStorage.getItem('results-' + code);
+
+      if (!data) {
+        message.innerText = "❌ No results found for this code!";
+        return;
+      }
+
+      try {
+        const results = JSON.parse(data);
+        if (results.length === 0) {
+          message.innerText = "⚠ No students have taken this quiz yet!";
+          return;
+        }
+
+        results.forEach(r => {
+          const row = document.createElement('tr');
+          row.innerHTML = `<td>${r.name}</td><td>${r.score}</td><td>${r.total}</td>`;
+          tbody.appendChild(row);
+        });
+
+        table.style.display = 'table';
+      } catch (e) {
+        message.innerText = "⚠ Error reading quiz results!";
+      }
+    }
+  </script>
+</body>
+</html>
